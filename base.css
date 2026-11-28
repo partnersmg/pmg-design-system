@@ -1,0 +1,25 @@
+/* Optional but recommended base rules — import once per app, after
+   tokens.css. Fixes a real bug found in Time in a Bottle: a <select> or
+   <input> styled with only `bg-surface` (no explicit text-* class) falls
+   back to the browser's default black text, since nothing else sets a
+   page-wide foreground color for it to inherit — in dark mode that's
+   black text on a dark background, unreadable. Also sets `color-scheme`,
+   which native form controls (the <select> dropdown's own popup list,
+   <input type="date">'s calendar, checkboxes) use to pick OS-native vs.
+   dark chrome — without it, those can render using the OS's own light/dark
+   preference instead of this app's actual active theme, mismatched. */
+html {
+  background: var(--pmg-color-background);
+  color: var(--pmg-color-foreground);
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) {
+    color-scheme: dark;
+  }
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+}

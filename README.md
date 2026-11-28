@@ -33,6 +33,15 @@ here as v0.1.0.
   dependency. The `.d.ts` is picked up automatically by TypeScript — no
   per-app ambient declaration needed, unless your tsconfig has `allowJs`
   off *and* doesn't resolve sibling `.d.ts` files for some other reason.
+- `base.css` — **import this in every app with a toggle.** Sets `html`'s
+  `background`/`color` to the semantic tokens and sets `color-scheme` to
+  match the active theme. Without it, any element that doesn't carry its
+  own explicit `text-*`/`bg-*` class (easy to miss on a bare `<select>` or
+  `<input>`) falls back to the browser's default black text — black text
+  on a dark background in dark mode. `color-scheme` also controls what a
+  native `<select>`'s own dropdown popup and `<input type="date">`'s
+  calendar render like; without it they can follow the OS's preference
+  instead of this app's actual active theme.
 - `font.css` — the Inter Google Fonts `@import`, kept separate from
   `theme.css`/`theme-dynamic.css` on purpose (see "Import order" below).
   Next.js apps don't use this file — see their own section below.
@@ -140,6 +149,7 @@ v4): Constellation, Time in a Bottle.
 @import "tailwindcss";
 @import "@partnersmg/design-system/theme.css";
 @import "@partnersmg/design-system/theme-dynamic.css";
+@import "@partnersmg/design-system/base.css";
 ```
 
 ### Import order matters
@@ -194,6 +204,7 @@ apps above:
   @import "tailwindcss";
   @import "@partnersmg/design-system/tokens.css";
   @import "@partnersmg/design-system/theme-dynamic.css";
+  @import "@partnersmg/design-system/base.css";
 
   @theme inline {
     /* only the font stays app-specific (next/font's variable name) */

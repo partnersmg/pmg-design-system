@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.3.3 — 2026-11-28
+
+- Added `base.css` — a real production bug found live in Time in a Bottle's
+  dark mode: a `<select>`/`<input>` styled with only `bg-surface` (no
+  explicit `text-*` class) rendered black text on a dark background, since
+  nothing set a page-wide foreground color for it to inherit. `base.css`
+  sets `html`'s `background`/`color` from the semantic tokens, plus
+  `color-scheme` (light/dark, following the same toggle override as
+  everything else) so native form-control chrome — a `<select>`'s own
+  dropdown popup, `<input type="date">`'s calendar — matches the app's
+  actual active theme instead of the OS's. Recommended for every app with
+  the toggle; added to the README's import snippets for both stacks.
+
 ## 0.3.2 — 2026-11-27
 
 - Added `theme.d.ts`, shipped alongside `theme.js`. Both Constellation and
