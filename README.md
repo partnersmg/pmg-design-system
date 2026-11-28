@@ -124,6 +124,15 @@ differences from the Vite apps above:
   static scale by the light-only apps), but the two semantic tokens above
   do, and `tokens.css` already handles that internally.
 
+- **Logo:** `import pmgLogo from '@partnersmg/design-system/assets/pmg-logo.png'`
+  works, but — at least under Turbopack, confirmed in BrandCop — it
+  resolves to a **plain URL string**, not the `StaticImageData` object
+  Next's own type declarations promise for every `.png` import (that's
+  true for a same-repo image, not for one vendored from `node_modules`
+  apparently). So use the import directly as the `src`, not `pmgLogo.src`
+  — that silently renders no image at all, with no error anywhere. Example:
+  `<img src={pmgLogo as unknown as string} alt="" className="h-6 w-6" />`.
+
 ## Consuming it — everything else
 
 Not every PMG app is on this stack, so there's no single install step for
