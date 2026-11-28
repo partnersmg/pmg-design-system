@@ -1,0 +1,19 @@
+/* PMG brand tokens, from "PMG 2026 Effervescent Theme" (Nov 2026).
+   Plain CSS custom properties — no build step, no framework assumed.
+   Any app can `@import` or `<link>` this file directly. Tailwind v4 apps
+   should use theme.css instead (it re-exposes these as Tailwind utilities). */
+
+:root {
+  --pmg-font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+
+  --pmg-color-brand-50: #fff3e0;
+  --pmg-color-brand-100: #ffe0b2;
+  --pmg-color-brand-200: #ffcc80;
+  --pmg-color-brand-300: #ffb74d;
+  --pmg-color-brand-400: #ffa726;
+  --pmg-color-brand-500: #ff9800;
+  --pmg-color-brand-600: #fb8c00;
+  --pmg-color-brand-700: #f57c00;
+  --pmg-color-brand-800: #ef6c00;
+  --pmg-color-brand-900: #e65100;
+}

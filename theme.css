@@ -1,0 +1,22 @@
+/* Tailwind v4 theme layer for PMG apps. Import this after Tailwind itself:
+     @import "tailwindcss";
+     @import "@partnersmg/design-system/theme.css";
+   It re-exposes tokens.css as Tailwind's @theme so utilities like
+   bg-brand-500 / text-brand-700 work. Keep the values in tokens.css and
+   theme.css in sync — Tailwind's @theme can't read CSS custom properties
+   from another file at build time. */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+@theme {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --color-brand-50: #fff3e0;
+  --color-brand-100: #ffe0b2;
+  --color-brand-200: #ffcc80;
+  --color-brand-300: #ffb74d;
+  --color-brand-400: #ffa726;
+  --color-brand-500: #ff9800;
+  --color-brand-600: #fb8c00;
+  --color-brand-700: #f57c00;
+  --color-brand-800: #ef6c00;
+  --color-brand-900: #e65100;
+}
