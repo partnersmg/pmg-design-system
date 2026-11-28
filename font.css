@@ -1,0 +1,6 @@
+/* Inter, the web font for the PMG brand. Kept separate from theme.css so it
+   can be imported FIRST, before "tailwindcss" — CSS requires every @import
+   to precede all non-import rules in the final stylesheet, and once nested
+   inside another file's @import, a trailing font import ends up after
+   Tailwind's expanded rules, which browsers reject. */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');

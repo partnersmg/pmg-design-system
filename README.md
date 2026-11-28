@@ -13,8 +13,10 @@ here as v0.1.0.
 - `tokens.css` — plain CSS custom properties (`--pmg-color-brand-500`, etc.)
   and the font stack. No build step, no framework assumed. Any app can
   `@import` or `<link>` it directly.
-- `theme.css` — the same values as a Tailwind v4 `@theme` block, for apps
-  built on Tailwind. Produces utilities like `bg-brand-500`.
+- `theme.css` — the same color values as a Tailwind v4 `@theme` block, for
+  apps built on Tailwind. Produces utilities like `bg-brand-500`.
+- `font.css` — the Inter Google Fonts `@import`, kept separate from
+  `theme.css` on purpose (see "Import order" below).
 - `assets/pmg-logo.png` — the logo mark.
 
 Keep `tokens.css` and `theme.css` in sync by hand — Tailwind's `@theme`
@@ -26,7 +28,7 @@ change means editing both.
 This isn't published to npm — apps depend on a **git tag**, not `main`, so a
 change here never breaks six apps at once. To ship an update:
 
-1. Edit `tokens.css` / `theme.css` / `assets/` here.
+1. Edit `tokens.css` / `theme.css` / `font.css` / `assets/` here.
 2. Bump `version` in `package.json` (semver).
 3. Commit, then tag: `git tag vX.Y.Z && git push --tags`.
 4. In each app you want on the new version, bump the version in the
@@ -40,15 +42,25 @@ v4): Constellation, Time in a Bottle, BrandCop.
 ```jsonc
 // package.json
 "dependencies": {
-  "@partnersmg/design-system": "github:partnersmg/pmg-design-system#v0.1.0"
+  "@partnersmg/design-system": "github:partnersmg/pmg-design-system#v0.1.1"
 }
 ```
 
 ```css
 /* src/index.css */
+@import "@partnersmg/design-system/font.css";
 @import "tailwindcss";
 @import "@partnersmg/design-system/theme.css";
 ```
+
+### Import order matters
+
+`font.css` must come first, before `"tailwindcss"`. CSS requires every
+`@import` to precede all other rules in the final stylesheet; once nested
+inside another file's `@import`, a font import placed *after* Tailwind ends
+up after Tailwind's expanded rules in the output, which browsers reject.
+Putting the lone `@import url(...)` in its own file and importing it first
+keeps it first no matter what it's nested inside.
 
 ```ts
 // wherever the logo is imported
