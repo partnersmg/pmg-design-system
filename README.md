@@ -27,9 +27,12 @@ here as v0.1.0.
   `bg-surface`, `text-foreground`, `text-muted`, `border-line`, `bg-accent`,
   `text-accent`, `bg-accent-soft`, `text-accent-foreground`, etc. Every
   Tailwind app with a toggle uses this.
-- `theme.js` — plain JS toggle helpers (`getEffectiveTheme`, `setTheme`,
-  `toggleTheme`, `initTheme`), so every app uses the same localStorage key
-  and `data-theme` convention. No framework dependency.
+- `theme.js` (+ `theme.d.ts`) — plain JS toggle helpers (`getEffectiveTheme`,
+  `setTheme`, `toggleTheme`, `initTheme`, `subscribeTheme`), so every app
+  uses the same localStorage key and `data-theme` convention. No framework
+  dependency. The `.d.ts` is picked up automatically by TypeScript — no
+  per-app ambient declaration needed, unless your tsconfig has `allowJs`
+  off *and* doesn't resolve sibling `.d.ts` files for some other reason.
 - `font.css` — the Inter Google Fonts `@import`, kept separate from
   `theme.css`/`theme-dynamic.css` on purpose (see "Import order" below).
   Next.js apps don't use this file — see their own section below.

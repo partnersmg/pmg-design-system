@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.2 — 2026-11-27
+
+- Added `theme.d.ts`, shipped alongside `theme.js`. Both Constellation and
+  Time in a Bottle independently had to hand-write the same ambient module
+  declaration (their tsconfigs lack `allowJs`, unlike BrandCop's Next.js
+  setup) — shipped here so no future consumer repeats that.
+
 ## 0.3.1 — 2026-11-27
 
 - Added `subscribeTheme` to `theme.js`, for `useSyncExternalStore` — found

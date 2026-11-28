@@ -1,6 +1,6 @@
 {
   "name": "@partnersmg/design-system",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Shared PMG brand tokens (colors, type, logo) for internal PMG apps.",
   "private": true,
   "files": [
@@ -8,6 +8,7 @@
     "theme.css",
     "theme-dynamic.css",
     "theme.js",
+    "theme.d.ts",
     "font.css",
     "assets"
   ],
