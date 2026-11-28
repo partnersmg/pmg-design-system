@@ -90,15 +90,34 @@ change here never breaks six apps at once. To ship an update:
 4. In each app you want on the new version, bump the version in the
    dependency string below and reinstall. Nothing updates automatically.
 
+### Dependency format: use the tarball URL, not `github:` shorthand
+
+```jsonc
+// package.json
+"dependencies": {
+  "@partnersmg/design-system": "https://github.com/partnersmg/pmg-design-system/archive/refs/tags/v0.3.0.tar.gz"
+}
+```
+
+Not `"github:partnersmg/pmg-design-system#v0.3.0"` — that broke Time in a
+Bottle's Cloudflare deploy with `Permission denied (publickey)`, even after
+this repo was made public. npm's `github:` shorthand (and a developer
+machine's own git config, which often rewrites `https://github.com/` to
+`ssh://git@github.com/` for push access) can end up resolving over SSH
+regardless of repo visibility, and a CI/build container has no SSH key for
+that. A plain `https://.../archive/refs/tags/vX.Y.Z.tar.gz` URL is just an
+HTTP download of a tarball — no git, no SSH, works the same everywhere.
+Bumping a version means changing the tag name in the URL, same as before.
+
 ## Consuming it — Vite + Tailwind v4 apps
 
 Apps on the Constellation / Time in a Bottle stack (Vite + React + Tailwind
 v4): Constellation, Time in a Bottle.
 
 ```jsonc
-// package.json
+// package.json — see "Dependency format" above for why this isn't github:...
 "dependencies": {
-  "@partnersmg/design-system": "github:partnersmg/pmg-design-system#v0.3.0"
+  "@partnersmg/design-system": "https://github.com/partnersmg/pmg-design-system/archive/refs/tags/v0.3.0.tar.gz"
 }
 ```
 
