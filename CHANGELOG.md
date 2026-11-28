@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.3.1 — 2026-11-27
+
+- Added `subscribeTheme` to `theme.js`, for `useSyncExternalStore` — found
+  while wiring BrandCop's toggle that the obvious `useEffect` + `setState`
+  implementation trips the `react-hooks/set-state-in-effect` lint rule, and
+  is the wrong tool anyway (theme is external client state that can differ
+  from the server snapshot). `setTheme` now also dispatches a
+  `pmg-theme-change` event so the same tab's own toggle click is observable,
+  not just other tabs' via `storage`.
+- Documented the tarball-URL dependency format instead of `github:`
+  shorthand — a separate session found the shorthand (and a dev machine's
+  own git config) can resolve over SSH even for a public repo, breaking a
+  Cloudflare build with no SSH key. See "Dependency format" in the README.
+
 ## 0.3.0 — 2026-11-27
 
 - Extended `tokens.css`'s semantic set from just `accent`/`accent-soft` to a

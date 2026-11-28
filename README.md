@@ -48,11 +48,20 @@ everywhere: a `data-theme="light"` or `data-theme="dark"` attribute on
 `<html>`, which `tokens.css` already reacts to (see its own comments), plus
 `localStorage` so the choice persists. No attribute set = follow the OS.
 
-1. **Toggle UI** (any component): call `toggleTheme()` from `theme.js` on
-   click. Track displayed state (sun/moon icon) with `getEffectiveTheme()`.
+1. **Toggle UI** (React): use `useSyncExternalStore`, not a mount `useEffect`
+   + `setState` — that trips the `react-hooks/set-state-in-effect` lint
+   rule, and more importantly it's the wrong tool: the theme is external
+   state (localStorage/OS) that can differ from the server-rendered
+   snapshot, which is exactly what `useSyncExternalStore` is for.
 
    ```tsx
-   import { getEffectiveTheme, toggleTheme } from '@partnersmg/design-system/theme.js'
+   import { useSyncExternalStore } from 'react'
+   import { getEffectiveTheme, subscribeTheme, toggleTheme } from '@partnersmg/design-system/theme.js'
+
+   function ThemeToggle() {
+     const theme = useSyncExternalStore(subscribeTheme, getEffectiveTheme, () => 'light')
+     return <button onClick={toggleTheme}>{theme === 'dark' ? '☀️' : '🌙'}</button>
+   }
    ```
 
 2. **Avoid a flash of the wrong theme on load**: a stored preference has to
