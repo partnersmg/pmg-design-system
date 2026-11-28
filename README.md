@@ -10,13 +10,18 @@ here as v0.1.0.
 
 ## What's here
 
-- `tokens.css` — plain CSS custom properties (`--pmg-color-brand-500`, etc.)
-  and the font stack. No build step, no framework assumed. Any app can
+- `tokens.css` — plain CSS custom properties: the brand-50–900 ramp, the
+  font stack, and a `--pmg-color-accent` / `--pmg-color-accent-soft` pair
+  that swaps to lighter values under `prefers-color-scheme: dark` for apps
+  with a light/dark theme. No build step, no framework assumed. Any app can
   `@import` or `<link>` it directly.
-- `theme.css` — the same color values as a Tailwind v4 `@theme` block, for
-  apps built on Tailwind. Produces utilities like `bg-brand-500`.
+- `theme.css` — the brand-50–900 ramp as a *static* Tailwind v4 `@theme`
+  block, for light-only Tailwind apps. Produces utilities like `bg-brand-500`.
+  Doesn't include the accent pair — a static `@theme` can't react to color
+  scheme (see "Dark-mode-aware apps" below for that).
 - `font.css` — the Inter Google Fonts `@import`, kept separate from
-  `theme.css` on purpose (see "Import order" below).
+  `theme.css` on purpose (see "Import order" below). Next.js apps don't use
+  this file — see their own section below.
 - `assets/pmg-logo.png` — the logo mark.
 
 Keep `tokens.css` and `theme.css` in sync by hand — Tailwind's `@theme`
@@ -34,15 +39,15 @@ change here never breaks six apps at once. To ship an update:
 4. In each app you want on the new version, bump the version in the
    dependency string below and reinstall. Nothing updates automatically.
 
-## Consuming it — Tailwind v4 apps (Vite/React stack)
+## Consuming it — Vite + Tailwind v4 apps, light-only
 
 Apps on the Constellation / Time in a Bottle stack (Vite + React + Tailwind
-v4): Constellation, Time in a Bottle, BrandCop.
+v4, no dark mode): Constellation, Time in a Bottle.
 
 ```jsonc
 // package.json
 "dependencies": {
-  "@partnersmg/design-system": "github:partnersmg/pmg-design-system#v0.1.1"
+  "@partnersmg/design-system": "github:partnersmg/pmg-design-system#v0.2.0"
 }
 ```
 
@@ -66,6 +71,58 @@ keeps it first no matter what it's nested inside.
 // wherever the logo is imported
 import pmgLogo from '@partnersmg/design-system/assets/pmg-logo.png'
 ```
+
+## Consuming it — Next.js apps with a light/dark theme
+
+BrandCop is the model for this: a bespoke CSS-variable theme (`--background`,
+`--surface`, `--accent`, etc.) swapped under `prefers-color-scheme: dark`,
+fed into Tailwind via `@theme inline` so the utilities stay reactive. Two
+differences from the Vite apps above:
+
+- **Font:** don't use `font.css` — it's a render-blocking `<link>`-style
+  import, and Next.js apps already get a better mechanism for free.
+  Use `next/font/google` with Inter instead:
+
+  ```ts
+  // app/layout.tsx
+  import { Inter } from "next/font/google";
+  const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
+  // then: className={inter.variable}, and --font-sans: var(--font-inter)
+  ```
+
+- **Accent color:** point the app's own `--accent` / `--accent-soft`
+  variables at `--pmg-color-accent` / `--pmg-color-accent-soft` from
+  `tokens.css`, inside *both* the light `:root` block and the app's existing
+  dark-mode media query, so dark mode keeps working:
+
+  ```css
+  /* globals.css */
+  @import "tailwindcss";
+  @import "@partnersmg/design-system/tokens.css";
+
+  :root {
+    --accent: var(--pmg-color-accent);
+    --accent-soft: var(--pmg-color-accent-soft);
+    /* ...the app's own --background / --surface / etc. stay as they are */
+  }
+
+  @theme inline {
+    --color-accent: var(--accent);
+    --color-accent-soft: var(--accent-soft);
+    --font-sans: var(--font-inter);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      /* --pmg-color-accent / -soft already resolve to their dark values
+         here automatically — nothing else to override for the brand. */
+    }
+  }
+  ```
+
+  The brand-50–900 ramp itself doesn't need dark variants (it's used as a
+  static scale by the light-only apps), but the two semantic tokens above
+  do, and `tokens.css` already handles that internally.
 
 ## Consuming it — everything else
 

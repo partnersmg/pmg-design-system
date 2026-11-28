@@ -16,4 +16,20 @@
   --pmg-color-brand-700: #f57c00;
   --pmg-color-brand-800: #ef6c00;
   --pmg-color-brand-900: #e65100;
+
+  /* Semantic, dark-mode-aware accent pair for apps with a light/dark theme
+     (the ramp above is mode-independent — these two react to color scheme).
+     Light: brand-600, saturated enough for white text on top. Dark: a
+     lighter, more vivid step so dark text reads on top instead, the same
+     light/dark relationship apps like BrandCop already used for their own
+     accent before switching to this brand. */
+  --pmg-color-accent: var(--pmg-color-brand-600);
+  --pmg-color-accent-soft: var(--pmg-color-brand-50);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --pmg-color-accent: var(--pmg-color-brand-400);
+    --pmg-color-accent-soft: #3a2510;
+  }
 }
