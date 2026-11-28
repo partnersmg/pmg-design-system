@@ -11,51 +11,104 @@ here as v0.1.0.
 ## What's here
 
 - `tokens.css` — plain CSS custom properties: the brand-50–900 ramp, the
-  font stack, and a `--pmg-color-accent` / `--pmg-color-accent-soft` pair
-  that swaps to lighter values under `prefers-color-scheme: dark` for apps
-  with a light/dark theme. No build step, no framework assumed. Any app can
-  `@import` or `<link>` it directly.
+  font stack, and a semantic set (`--pmg-color-background`, `-surface`,
+  `-foreground`, `-muted`, `-line`, `-accent`, `-accent-soft`,
+  `-accent-foreground`) that swaps to dark values under
+  `prefers-color-scheme: dark` **or** a manual `data-theme="dark"` /
+  `data-theme="light"` override — see "Dark mode toggle" below. No build
+  step, no framework assumed. Any app can `@import` or `<link>` it directly.
 - `theme.css` — the brand-50–900 ramp as a *static* Tailwind v4 `@theme`
-  block, for light-only Tailwind apps. Produces utilities like `bg-brand-500`.
-  Doesn't include the accent pair — a static `@theme` can't react to color
-  scheme (see "Dark-mode-aware apps" below for that).
+  block. Produces utilities like `bg-brand-500`. Doesn't include the
+  semantic set — a static `@theme` can't react to color scheme or the
+  toggle (that's what `theme-dynamic.css` is for).
+- `theme-dynamic.css` — the semantic tokens as a Tailwind v4 `@theme inline`
+  block, which *does* stay reactive (it points at the custom property
+  instead of copying its value at build time). Produces `bg-background`,
+  `bg-surface`, `text-foreground`, `text-muted`, `border-line`, `bg-accent`,
+  `text-accent`, `bg-accent-soft`, `text-accent-foreground`, etc. Every
+  Tailwind app with a toggle uses this.
+- `theme.js` — plain JS toggle helpers (`getEffectiveTheme`, `setTheme`,
+  `toggleTheme`, `initTheme`), so every app uses the same localStorage key
+  and `data-theme` convention. No framework dependency.
 - `font.css` — the Inter Google Fonts `@import`, kept separate from
-  `theme.css` on purpose (see "Import order" below). Next.js apps don't use
-  this file — see their own section below.
+  `theme.css`/`theme-dynamic.css` on purpose (see "Import order" below).
+  Next.js apps don't use this file — see their own section below.
 - `assets/pmg-logo.png` — the logo mark.
 
-Keep `tokens.css` and `theme.css` in sync by hand — Tailwind's `@theme`
-can't read custom properties from another file at build time, so a token
-change means editing both.
+Keep `tokens.css`, `theme.css`, and `theme-dynamic.css` in sync by hand —
+Tailwind's `@theme` can't read custom properties from another file at build
+time, so a token change (other than ones only the semantic set needs) means
+checking all three.
+
+## Dark mode toggle
+
+Constellation, Time in a Bottle, and BrandCop all ship a manual light/dark
+toggle, not just OS-level `prefers-color-scheme`. The mechanism is the same
+everywhere: a `data-theme="light"` or `data-theme="dark"` attribute on
+`<html>`, which `tokens.css` already reacts to (see its own comments), plus
+`localStorage` so the choice persists. No attribute set = follow the OS.
+
+1. **Toggle UI** (any component): call `toggleTheme()` from `theme.js` on
+   click. Track displayed state (sun/moon icon) with `getEffectiveTheme()`.
+
+   ```tsx
+   import { getEffectiveTheme, toggleTheme } from '@partnersmg/design-system/theme.js'
+   ```
+
+2. **Avoid a flash of the wrong theme on load**: a stored preference has to
+   apply *before paint*, which means a plain inline `<script>` in `<head>`,
+   not a bundled import (those run after the page has already started
+   rendering). Paste this verbatim near the top of `<head>`:
+
+   ```html
+   <script>
+   (function () {
+     try {
+       var t = localStorage.getItem('pmg-theme');
+       if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+     } catch (e) {}
+   })();
+   </script>
+   ```
+
+   The key (`'pmg-theme'`) must match `theme.js`'s `STORAGE_KEY` — it's not
+   importable into a raw inline script, so it's duplicated here by hand.
+
+3. **Vite apps**: put the snippet directly in `index.html`'s `<head>`.
+   **Next.js apps**: render it as the first child of a `<head>` element in
+   `app/layout.tsx` via `dangerouslySetInnerHTML` (safe here — it's a fixed
+   string you wrote, not user input).
 
 ## Versioning
 
 This isn't published to npm — apps depend on a **git tag**, not `main`, so a
 change here never breaks six apps at once. To ship an update:
 
-1. Edit `tokens.css` / `theme.css` / `font.css` / `assets/` here.
+1. Edit the files here.
 2. Bump `version` in `package.json` (semver).
 3. Commit, then tag: `git tag vX.Y.Z && git push --tags`.
 4. In each app you want on the new version, bump the version in the
    dependency string below and reinstall. Nothing updates automatically.
 
-## Consuming it — Vite + Tailwind v4 apps, light-only
+## Consuming it — Vite + Tailwind v4 apps
 
 Apps on the Constellation / Time in a Bottle stack (Vite + React + Tailwind
-v4, no dark mode): Constellation, Time in a Bottle.
+v4): Constellation, Time in a Bottle.
 
 ```jsonc
 // package.json
 "dependencies": {
-  "@partnersmg/design-system": "github:partnersmg/pmg-design-system#v0.2.0"
+  "@partnersmg/design-system": "github:partnersmg/pmg-design-system#v0.3.0"
 }
 ```
 
 ```css
 /* src/index.css */
 @import "@partnersmg/design-system/font.css";
+@import "@partnersmg/design-system/tokens.css";
 @import "tailwindcss";
 @import "@partnersmg/design-system/theme.css";
+@import "@partnersmg/design-system/theme-dynamic.css";
 ```
 
 ### Import order matters
@@ -65,19 +118,31 @@ v4, no dark mode): Constellation, Time in a Bottle.
 inside another file's `@import`, a font import placed *after* Tailwind ends
 up after Tailwind's expanded rules in the output, which browsers reject.
 Putting the lone `@import url(...)` in its own file and importing it first
-keeps it first no matter what it's nested inside.
+keeps it first no matter what it's nested inside. `tokens.css` needs to
+come before `theme-dynamic.css` reads its custom properties too, though in
+practice Tailwind resolves custom properties lazily enough that this is
+more a readability convention than a hard requirement — `font.css` first is
+the one that actually breaks the build if it moves.
 
 ```ts
 // wherever the logo is imported
 import pmgLogo from '@partnersmg/design-system/assets/pmg-logo.png'
 ```
 
+Then use the semantic utilities (`bg-background`, `text-foreground`,
+`bg-surface`, `text-muted`, `border-line`, `bg-accent`
+`text-accent-foreground`, etc.) instead of hardcoded Tailwind colors
+(`bg-white`, `text-slate-900`, `bg-slate-50`, …) anywhere the toggle should
+affect that element. The brand-50–900 ramp (`bg-brand-600` etc. from
+`theme.css`) is still there for anything that should look the same in both
+modes — rare, but e.g. a logo badge's own fixed backdrop.
+
 ## Consuming it — Next.js apps with a light/dark theme
 
-BrandCop is the model for this: a bespoke CSS-variable theme (`--background`,
-`--surface`, `--accent`, etc.) swapped under `prefers-color-scheme: dark`,
-fed into Tailwind via `@theme inline` so the utilities stay reactive. Two
-differences from the Vite apps above:
+BrandCop is the model for this: a CSS-variable theme fed into Tailwind via
+`@theme inline` so the utilities stay reactive — now just pointed at the
+shared tokens instead of hand-written values. Two differences from the Vite
+apps above:
 
 - **Font:** don't use `font.css` — it's a render-blocking `<link>`-style
   import, and Next.js apps already get a better mechanism for free.
@@ -90,39 +155,24 @@ differences from the Vite apps above:
   // then: className={inter.variable}, and --font-sans: var(--font-inter)
   ```
 
-- **Accent color:** point the app's own `--accent` / `--accent-soft`
-  variables at `--pmg-color-accent` / `--pmg-color-accent-soft` from
-  `tokens.css`, inside *both* the light `:root` block and the app's existing
-  dark-mode media query, so dark mode keeps working:
+- **Theme wiring:** import `tokens.css` and `theme-dynamic.css` directly —
+  no need to hand-write the `@theme inline` mapping apps did before v0.3.0:
 
   ```css
   /* globals.css */
   @import "tailwindcss";
   @import "@partnersmg/design-system/tokens.css";
-
-  :root {
-    --accent: var(--pmg-color-accent);
-    --accent-soft: var(--pmg-color-accent-soft);
-    /* ...the app's own --background / --surface / etc. stay as they are */
-  }
+  @import "@partnersmg/design-system/theme-dynamic.css";
 
   @theme inline {
-    --color-accent: var(--accent);
-    --color-accent-soft: var(--accent-soft);
+    /* only the font stays app-specific (next/font's variable name) */
     --font-sans: var(--font-inter);
-  }
-
-  @media (prefers-color-scheme: dark) {
-    :root {
-      /* --pmg-color-accent / -soft already resolve to their dark values
-         here automatically — nothing else to override for the brand. */
-    }
   }
   ```
 
   The brand-50–900 ramp itself doesn't need dark variants (it's used as a
-  static scale by the light-only apps), but the two semantic tokens above
-  do, and `tokens.css` already handles that internally.
+  static scale), but the semantic set does, and `tokens.css` already
+  handles that internally, toggle included.
 
 - **Logo:** `import pmgLogo from '@partnersmg/design-system/assets/pmg-logo.png'`
   works, but — at least under Turbopack, confirmed in BrandCop — it
@@ -154,7 +204,8 @@ build step later, it can move into the Tailwind-app section above.
 
 ## Adding components later
 
-v0.1.0 is tokens and the logo only. If shared React components (buttons,
+So far this is tokens, logo, and small JS/CSS helpers — no React components
+yet. If shared ones (buttons,
 cards, nav chrome) are worth extracting later, add them here as additional
 entry points under `files` in `package.json`, and bump a minor/major version
 per semver.

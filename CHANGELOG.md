@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.3.0 — 2026-11-27
+
+- Extended `tokens.css`'s semantic set from just `accent`/`accent-soft` to a
+  full theme: `background`, `surface`, `foreground`, `muted`, `line`, plus a
+  new `accent-foreground` (what to put on top of an accent background —
+  white in light mode, near-black in dark — replacing a literal `text-white`
+  so accent buttons work in both modes without Tailwind's `dark:` variant).
+  Values are BrandCop's original dark palette, reused as the fleet-wide
+  neutral scale.
+- Added **manual override** support: the semantic tokens now also react to
+  a `data-theme="dark"` / `data-theme="light"` attribute on `<html>`, not
+  just `prefers-color-scheme`, so apps can ship a real light/dark toggle
+  instead of only following the OS.
+- Added `theme-dynamic.css`: the semantic tokens as a Tailwind v4
+  `@theme inline` block, so Tailwind apps get `bg-background`,
+  `text-foreground`, etc. without hand-writing the mapping (BrandCop's own
+  globals.css did this by hand before; now it can import this instead).
+- Added `theme.js`: shared vanilla-JS toggle helpers (`getEffectiveTheme`,
+  `setTheme`, `toggleTheme`, `initTheme`) so every app uses the same
+  localStorage key and attribute convention. See the README's "Dark mode
+  toggle" section, including the required inline anti-flash snippet.
+
 ## 0.2.0 — 2026-11-27
 
 - Added `--pmg-color-accent` / `--pmg-color-accent-soft` to `tokens.css`: a

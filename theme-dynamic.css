@@ -1,0 +1,25 @@
+/* Tailwind v4 "inline" theme layer exposing the dark-mode-aware semantic
+   tokens from tokens.css as reactive Tailwind utilities — bg-background,
+   bg-surface, text-foreground, text-muted, border-line, bg-accent,
+   text-accent, bg-accent-soft, text-accent-foreground, etc.
+
+   Import order (tokens.css must come before "tailwindcss" so its
+   custom properties exist when this file's @theme inline reads them):
+     @import "@partnersmg/design-system/tokens.css";
+     @import "tailwindcss";
+     @import "@partnersmg/design-system/theme-dynamic.css";
+
+   Unlike theme.css (the static brand-50..900 ramp, baked in at build time),
+   these utilities react live to the data-theme attribute and
+   prefers-color-scheme, because @theme inline points Tailwind at the
+   custom property itself instead of copying its current value. */
+@theme inline {
+  --color-background: var(--pmg-color-background);
+  --color-surface: var(--pmg-color-surface);
+  --color-foreground: var(--pmg-color-foreground);
+  --color-muted: var(--pmg-color-muted);
+  --color-line: var(--pmg-color-line);
+  --color-accent: var(--pmg-color-accent);
+  --color-accent-soft: var(--pmg-color-accent-soft);
+  --color-accent-foreground: var(--pmg-color-accent-foreground);
+}

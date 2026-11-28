@@ -1,7 +1,8 @@
 /* PMG brand tokens, from "PMG 2026 Effervescent Theme" (Nov 2026).
    Plain CSS custom properties — no build step, no framework assumed.
    Any app can `@import` or `<link>` this file directly. Tailwind v4 apps
-   should use theme.css instead (it re-exposes these as Tailwind utilities). */
+   should use theme.css (static, light-only) or theme-dynamic.css (reactive,
+   for apps with a toggle) — see the README. */
 
 :root {
   --pmg-font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
@@ -17,19 +18,51 @@
   --pmg-color-brand-800: #ef6c00;
   --pmg-color-brand-900: #e65100;
 
-  /* Semantic, dark-mode-aware accent pair for apps with a light/dark theme
-     (the ramp above is mode-independent — these two react to color scheme).
-     Light: brand-600, saturated enough for white text on top. Dark: a
-     lighter, more vivid step so dark text reads on top instead, the same
-     light/dark relationship apps like BrandCop already used for their own
-     accent before switching to this brand. */
+  /* Semantic, dark-mode-aware tokens for apps with a light/dark theme (the
+     ramp above is mode-independent — these react to color scheme AND to a
+     manual override). Values are BrandCop's original dark-mode palette,
+     reused here as the fleet-wide neutral scale for consistency.
+
+     --pmg-color-accent-foreground is what to put ON TOP of an accent-colored
+     background (button text, active-pill text) — white in light mode reads
+     fine on the saturated light accent, but needs near-black in dark mode
+     once the accent becomes a light/vivid step for its own contrast. Use it
+     instead of a literal `text-white`, so accent buttons work in both modes
+     without needing Tailwind's `dark:` variant at all — this one mechanism
+     (CSS custom properties + a manual override attribute) covers everything. */
+  --pmg-color-background: #f6f7f9;
+  --pmg-color-surface: #ffffff;
+  --pmg-color-foreground: #14181f;
+  --pmg-color-muted: #5b6472;
+  --pmg-color-line: #e2e5ea;
   --pmg-color-accent: var(--pmg-color-brand-600);
   --pmg-color-accent-soft: var(--pmg-color-brand-50);
+  --pmg-color-accent-foreground: #ffffff;
 }
 
+/* Dark values apply when the OS prefers dark AND no manual override picked
+   light, OR when a manual override picked dark. See theme.js / the README
+   for how to set/clear the data-theme attribute from a toggle. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
+    --pmg-color-background: #0e1116;
+    --pmg-color-surface: #161a21;
+    --pmg-color-foreground: #e8eaee;
+    --pmg-color-muted: #9aa3b2;
+    --pmg-color-line: #2a303a;
     --pmg-color-accent: var(--pmg-color-brand-400);
     --pmg-color-accent-soft: #3a2510;
+    --pmg-color-accent-foreground: #0e1116;
   }
+}
+
+:root[data-theme="dark"] {
+  --pmg-color-background: #0e1116;
+  --pmg-color-surface: #161a21;
+  --pmg-color-foreground: #e8eaee;
+  --pmg-color-muted: #9aa3b2;
+  --pmg-color-line: #2a303a;
+  --pmg-color-accent: var(--pmg-color-brand-400);
+  --pmg-color-accent-soft: #3a2510;
+  --pmg-color-accent-foreground: #0e1116;
 }
